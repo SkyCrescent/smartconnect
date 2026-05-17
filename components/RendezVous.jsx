@@ -7,7 +7,9 @@ import axios from "axios";
 export default function RendezVous() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     const [data, setData] = useState([]);
-
+    const [loading, setLoading] = useState(true);
+    const [filterLoading, setFilterLoading] = useState(false);
+    const [selectedDate, setSelectedDate] = useState("");
     const [search, setSearch] = useState("");
     const [showModal, setShowModal] = useState(false);
     const [editId, setEditId] = useState(null);
@@ -20,25 +22,6 @@ export default function RendezVous() {
         date: "",
         fait: "non",
     });
-
-    //   {
-    //             id: 1,
-    //             nom: "Client A",
-    //             quartier: "Mvoumvou",
-    //             numero: "05 123 45 67",
-    //             date: "2026-05-15",
-    //             heure: "10:30",
-    //             done: false,
-    //         },
-    //         {
-    //             id: 2,
-    //             nom: "Client B",
-    //             quartier: "Tié-Tié",
-    //             numero: "05 987 65 43",
-    //             date: "2026-05-16",
-    //             heure: "14:00",
-    //             done: true,
-    //         },
 
     const getData2 = async () => {
         try {
@@ -57,7 +40,7 @@ export default function RendezVous() {
     const getData = async () => {
 
         try {
-
+            setLoading(true);
             // date actuelle format YYYY-MM-DD
             const today = new Date().toLocaleDateString("en-CA");
          //   console.log(today);
@@ -82,10 +65,12 @@ export default function RendezVous() {
             ) {
 
                 setData(response.data.data);
+                setLoading(false);
 
             } else {
 
                 setData([]);
+                setLoading(false);
 
             }
 
@@ -93,25 +78,58 @@ export default function RendezVous() {
 
             console.log(error);
             setData([]);
+            setLoading(false);
 
         }
     };
     useEffect(() => {
         getData();
     }, []);
+    useEffect(() => {
+
+        setFilterLoading(true);
+
+        const timeout = setTimeout(() => {
+            setFilterLoading(false);
+        }, 300);
+
+        return () => clearTimeout(timeout);
+
+    }, [search]);
 
     // FILTER
+    // const filteredData = useMemo(() => {
+    //
+    //     const value = search.toLowerCase().replace(/\s/g, "");
+    //
+    //     return data.filter((item) =>
+    //         item.Nom.toLowerCase().includes(value) ||
+    //         item.Quartier.toLowerCase().includes(value) ||
+    //         item.Num_client.toLowerCase().replace(/\s/g, "").includes(value)
+    //     );
+    //
+    // }, [search, data]);
+
     const filteredData = useMemo(() => {
 
         const value = search.toLowerCase().replace(/\s/g, "");
 
-        return data.filter((item) =>
-            item.Nom.toLowerCase().includes(value) ||
-            item.Quartier.toLowerCase().includes(value) ||
-            item.Num_client.toLowerCase().replace(/\s/g, "").includes(value)
-        );
+        return data.filter((item) => {
 
-    }, [search, data]);
+            const matchSearch =
+                item.Nom.toLowerCase().includes(value) ||
+                item.Quartier.toLowerCase().includes(value) ||
+                item.Num_client.toLowerCase().replace(/\s/g, "").includes(value);
+
+            // filtre date
+            const matchDate =
+                !selectedDate || item.Dat === selectedDate;
+
+            return matchSearch && matchDate;
+
+        });
+
+    }, [search, data, selectedDate]);
 
     // SAVE
     const handleSave = async () => {
@@ -187,10 +205,7 @@ export default function RendezVous() {
     };
 
     // DELETE
-    const handleDelete1 = () => {
-        setData(prev => prev.filter(item => item.id !== deleteId));
-        setDeleteId(null);
-    };
+
 
     // TOGGLE STATUS
     const toggleDone = async (item) => {
@@ -281,6 +296,18 @@ export default function RendezVous() {
         return value.replace(/\D/g, "");
     };
 
+    useEffect(() => {
+
+        setFilterLoading(true);
+
+        const timeout = setTimeout(() => {
+            setFilterLoading(false);
+        }, 300);
+
+        return () => clearTimeout(timeout);
+
+    }, [search, selectedDate]);
+
     return (
         <div className="w-full">
 
@@ -288,7 +315,7 @@ export default function RendezVous() {
             {/*<div className="flex justify-between items-center mb-6">*/}
             {/* */}
             <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
-            <h1 className="text-3xl font-bold text-white">
+                <h1 className="text-3xl font-bold text-white">
                     Rendez-vous
                 </h1>
 
@@ -319,6 +346,72 @@ export default function RendezVous() {
                 />
             </div>
 
+
+            <div className="flex flex-col md:flex-row gap-3 mb-6">
+
+                <div className="relative flex-1">
+
+                    <input
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        className="
+                w-full
+                py-4
+                px-4
+                rounded-2xl
+                bg-white/80
+                outline-none
+                shadow-lg
+            "
+                    />
+
+                </div>
+
+                <div className="flex gap-3 w-full md:w-auto">
+
+                    <button
+                        onClick={() => {
+                            const today = new Date()
+                                .toLocaleDateString("en-CA");
+
+                            setSelectedDate(today);
+                        }}
+                        className="
+                flex-1 md:flex-none
+                px-5
+                py-4
+                rounded-2xl
+                bg-violet-700
+                text-white
+                font-semibold
+                hover:scale-105
+                transition
+            "
+                    >
+                        Aujourd’hui
+                    </button>
+
+                    {selectedDate && (
+                        <button
+                            onClick={() => setSelectedDate("")}
+                            className="
+                    flex-1 md:flex-none
+                    px-5
+                    py-4
+                    rounded-2xl
+                    bg-red-500
+                    text-white
+                    font-semibold
+                "
+                        >
+                            Reset
+                        </button>
+                    )}
+
+                </div>
+
+            </div>
             {/* TABLE */}
             <div className="w-full overflow-x-auto rounded-2xl bg-white/20">
 
@@ -338,55 +431,102 @@ export default function RendezVous() {
                         </thead>
 
                         <tbody>
-                        {filteredData.map(item => (
-                            <tr key={item.id} className="border-b border-white/10">
 
-                                <td className="p-3">{item.Nom}</td>
-                                <td className="p-3">{item.Quartier}</td>
-                                <td className="p-3">{item.Num_client}</td>
-                                <td className="p-3">{item.Dat}</td>
+                        {loading || filterLoading ? (
 
-                                <td className="p-3 text-center">
-                                    <button
-                                        onClick={() => toggleDone(item)}
-                                        className={`px-3 py-1 rounded-xl text-white transition ${
-                                            item.Honore === "oui"
-                                                ? "bg-green-500"
-                                                : "bg-red-500"
-                                        }`}
-                                    >
-                                        {item.Honore === "oui"
-                                            ? "Honoré"
-                                            : "En attente"}
-                                    </button>
-                                </td>
-                                <td className="p-3">
-                                    <div className="flex justify-center gap-2">
+                            <tr>
+                                <td colSpan="6" className="p-10 text-center">
 
-                                        <button
-                                            onClick={() => {
-                                                handleEdit(item)
-                                                // setForm(item);
-                                                setEditId(item.id);
-                                                setShowModal(true);
-                                            }}
-                                            className="bg-blue-500 p-2 rounded-xl"
-                                        >
-                                            <Pencil size={16}/>
-                                        </button>
+                                    <div className="flex justify-center items-center">
 
-                                        <button
-                                            onClick={() => setDeleteId(item.id)}
-                                            className="bg-red-500 p-2 rounded-xl"
-                                        >
-                                            <Trash2 size={16}/>
-                                        </button>
+                                        <div
+                                            className="
+                        w-10
+                        h-10
+                        border-4
+                        border-white/30
+                        border-t-white
+                        rounded-full
+                        animate-spin
+                    "
+                                        />
 
                                     </div>
-                                </td>
 
+                                </td>
                             </tr>
-                        ))}
+
+                        ) : filteredData.length === 0 ? (
+
+                            <tr>
+                                <td
+                                    colSpan="6"
+                                    className="
+                p-10
+                text-center
+                text-white
+                text-lg
+                font-semibold
+            "
+                                >
+                                    Aucun rendez-vous aujourd’hui
+                                </td>
+                            </tr>
+
+                        ) : (
+
+                            filteredData.map(item => (
+                                <tr key={item.id} className="border-b border-white/10">
+
+                                    <td className="p-3">{item.Nom}</td>
+                                    <td className="p-3">{item.Quartier}</td>
+                                    <td className="p-3">{item.Num_client}</td>
+                                    <td className="p-3">{item.Dat}</td>
+
+                                    <td className="p-3 text-center">
+                                        <button
+                                            onClick={() => toggleDone(item)}
+                                            className={`px-3 py-1 rounded-xl text-white transition ${
+                                                item.Honore === "oui"
+                                                    ? "bg-green-500"
+                                                    : "bg-red-500"
+                                            }`}
+                                        >
+                                            {item.Honore === "oui"
+                                                ? "Honoré"
+                                                : "En attente"}
+                                        </button>
+                                    </td>
+
+                                    <td className="p-3">
+                                        <div className="flex justify-center gap-2">
+
+                                            <button
+                                                onClick={() => {
+                                                    handleEdit(item)
+                                                    setEditId(item.id);
+                                                    setShowModal(true);
+                                                }}
+                                                className="bg-blue-500 p-2 rounded-xl"
+                                            >
+                                                <Pencil size={16}/>
+                                            </button>
+
+                                            <button
+                                                onClick={() => setDeleteId(item.id)}
+                                                className="bg-red-500 p-2 rounded-xl"
+                                            >
+                                                <Trash2 size={16}/>
+                                            </button>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            ))
+
+                        )}
+
                         </tbody>
 
                     </table>
@@ -400,12 +540,12 @@ export default function RendezVous() {
 
                     <div className="bg-white p-6 rounded-2xl w-[400px]">
 
-                    <div className="flex justify-between mb-4">
+                        <div className="flex justify-between mb-4">
                             <h2 className="text-2xl font-sans text-violet-700">
                                 {editId ? "Modifier" : "Ajouter"}
                             </h2>
 
-                            <button onClick={() =>  {
+                            <button onClick={() => {
                                 setShowModal(false)
 
                                 setForm({
@@ -416,7 +556,7 @@ export default function RendezVous() {
                                     date: "",
                                 });
 
-                            } }>
+                            }}>
                                 <X/>
                             </button>
                         </div>
@@ -517,8 +657,6 @@ export default function RendezVous() {
                                 </label>
 
                             </div>
-
-
 
 
                             <div className="relative flex-1">

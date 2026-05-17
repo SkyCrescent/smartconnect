@@ -32,32 +32,9 @@ export default function Installations() {
     });
 
     const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [filterLoading, setFilterLoading] = useState(false);
 
-
-    //    {
-    //             id: 1,
-    //             nom: "Freze Crescent Nounga",
-    //             imei: "860480084321846",
-    //             adresse: "Pointe-Noire",
-    //             numero: "05 758 40 84",
-    //             date: "2026-05-15",
-    //         },
-    //         {
-    //             id: 2,
-    //             nom: "Jordan Mavoungou",
-    //             imei: "860480085542622",
-    //             adresse: "Brazzaville",
-    //             numero: "05 086 23 50",
-    //             date: "2026-05-14",
-    //         },
-    //         {
-    //             id: 3,
-    //             nom: "Kevin Samba",
-    //             imei: "860480086524686",
-    //             adresse: "Dolisie",
-    //             numero: "05 610 20 68",
-    //             date: "2026-05-15",
-    //         },
 
     const [editId, setEditId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -114,105 +91,37 @@ export default function Installations() {
 
     const getData = async () => {
         try {
+            setLoading(true);
             const response = await axios.get(`${apiUrl}/enregistrement/getAllInstallations.php`);
             if (response.data.data && response.data.data.length > 0) {
                 setData(response.data.data);
                 //  console.log(response.data.data)
+                setLoading(false);
             } else {
                 setData([]);
+                setLoading(false);
             }
         } catch (error) {
             //    console.error("Erreur récupération API:", error);
             setData([]);
+            setLoading(false);
         }
     };
     useEffect(() => {
         getData();
     }, []);
-    const handleSave2 = async () => {
-        if (
-            !form.nom ||
-            !form.imei ||
-            !form.adresse ||
-            !form.numero ||
-            !form.date
-        ) {
-            return;
-        }
+    useEffect(() => {
 
-        if (editId) {
-            // setData((prev) =>
-            //     prev.map((item) =>
-            //         item.id === editId ? { ...form, id: editId } : item
-            //     )
-            // );
+        setFilterLoading(true);
 
+        const timeout = setTimeout(() => {
+            setFilterLoading(false);
+        }, 300);
 
-            const formData = new FormData();
-            formData.append("nom", form.nom);
-              formData.append("imei", form.imei);
-              formData.append("adresse", form.adresse);
-              formData.append("numero", form.numero);
-              formData.append("dat", form.date);
-            const response = await axios.post(
-                `${apiUrl}/enregistrement/getAllInstallations.php`,
-                formData,
-                {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
-                }
-            );
+        return () => clearTimeout(timeout);
 
-            //    await axios.post(`${apiUrl}/Produits/deleteProduits.php`, { id });
-            await getData();
+    }, [search, selectedMonth, selectedYear]);
 
-        } else {
-
-
-
-
-            const formData = new FormData();
-            formData.append("id", editId);
-            formData.append("nom", form.nom);
-            formData.append("imei", form.imei);
-            formData.append("adresse", form.adresse);
-            formData.append("numero", form.numero);
-            formData.append("dat", form.date);
-            const response = await axios.post(
-                `${apiUrl}/enregistrement/updateInstallations.php`,
-                formData,
-                {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
-                }
-            );
-
-            //    await axios.post(`${apiUrl}/Produits/deleteProduits.php`, { id });
-            await getData();
-
-
-            setData((prev) => [
-                ...prev,
-                {
-                    ...form,
-                    id: Date.now(),
-                },
-            ]);
-        }
-
-        setForm({
-            nom: "",
-            imei: "",
-            adresse: "",
-            numero: "",
-            date: "",
-        });
-
-        setEditId(null);
-        setShowModal(false);
-    };
 
     const handleSave = async () => {
 
@@ -522,100 +431,194 @@ export default function Installations() {
                 </div>
 
                 {/* TABLEAU */}
+                {/* TABLEAU */}
                 <div
                     className="
-            overflow-auto
-            rounded-3xl
-            bg-white/20
-            backdrop-blur-lg
-            border
-            border-white/20
-            shadow-2xl
-          "
+        overflow-auto
+        rounded-3xl
+        bg-white/20
+        backdrop-blur-lg
+        border
+        border-white/20
+        shadow-2xl
+        min-h-[300px]
+    "
                 >
-                    <table className="w-full min-w-[900px]">
-                        <thead>
-                        <tr className="text-white border-b border-white/20">
-                            <th className="text-left p-5">Nom</th>
-                            <th className="text-left p-5">IMEI</th>
-                            <th className="text-left p-5">Adresse</th>
-                            <th className="text-left p-5">Numéro</th>
-                            <th className="text-left p-5">Date</th>
-                            <th className="text-center p-5">Actions</th>
-                        </tr>
-                        </thead>
 
-                        <tbody>
-                        {filteredData.map((item) => (
-                            <tr
-                                onClick={() => setSelectedItem(item)}
-                                key={item.id}
+                    {/* LOADING INITIAL */}
+                    {loading ? (
+
+                        <div className="flex items-center justify-center h-[300px]">
+
+                            <div
                                 className="
-                     border-b
-        border-white/10
-        hover:bg-white/10
-        transition
-        cursor-pointer
-                  "
-                            >
-                                <td className="p-5 text-white">{item.nom_client}</td>
-                                <td className="p-5 text-white">{item.IME_ODU}</td>
-                                <td className="p-5 text-white">{item.adresse}</td>
-                                <td className="p-5 text-white">{item.numero}</td>
-                                <td className="p-5 text-white">
-                                    {new Date(item.dat).toLocaleDateString("fr-FR")}
-                                </td>
+                    w-14
+                    h-14
+                    border-4
+                    border-white/30
+                    border-t-white
+                    rounded-full
+                    animate-spin
+                "
+                            />
 
-                                <td className="p-5">
-                                    <div className="flex justify-center gap-3">
+                        </div>
 
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleEdit(item);
-                                            }}
-                                            className="
-                          w-11
-                          h-11
-                          rounded-xl
-                          bg-blue-500
-                          text-white
-                          flex
-                          items-center
-                          justify-center
-                          hover:scale-110
-                          transition
-                        "
-                                        >
-                                            <Pencil size={18}/>
-                                        </button>
+                    ) : filterLoading ? (
 
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setDeleteId(item.id);
-                                            }}
-                                            className="
-                          w-11
-                          h-11
-                          rounded-xl
-                          bg-red-500
-                          text-white
-                          flex
-                          items-center
-                          justify-center
-                          hover:scale-110
-                          transition
-                        "
-                                        >
-                                            <Trash2 size={18}/>
-                                        </button>
-                                    </div>
-                                </td>
+                        /* LOADING FILTRE */
+
+                        <div className="flex items-center justify-center h-[300px]">
+
+                            <div
+                                className="
+                    w-12
+                    h-12
+                    border-4
+                    border-violet-300
+                    border-t-white
+                    rounded-full
+                    animate-spin
+                "
+                            />
+
+                        </div>
+
+                    ) : filteredData.length === 0 ? (
+
+                        /* AUCUNE DONNÉE */
+
+                        <div
+                            className="
+                flex
+                flex-col
+                items-center
+                justify-center
+                h-[300px]
+                text-white/80
+                gap-3
+            "
+                        >
+
+                            <Search size={50} />
+
+                            <p className="text-xl font-semibold">
+                                Aucune installation trouvée
+                            </p>
+
+                        </div>
+
+                    ) : (
+
+                        <table className="w-full min-w-[900px]">
+
+                            <thead>
+                            <tr className="text-white border-b border-white/20">
+                                <th className="text-left p-5">Nom</th>
+                                <th className="text-left p-5">IMEI</th>
+                                <th className="text-left p-5">Adresse</th>
+                                <th className="text-left p-5">Numéro</th>
+                                <th className="text-left p-5">Date</th>
+                                <th className="text-center p-5">Actions</th>
                             </tr>
-                        ))}
-                        </tbody>
-                    </table>
+                            </thead>
+
+                            <tbody>
+
+                            {filteredData.map((item) => (
+
+                                <tr
+                                    onClick={() => setSelectedItem(item)}
+                                    key={item.id}
+                                    className="
+                        border-b
+                        border-white/10
+                        hover:bg-white/10
+                        transition
+                        cursor-pointer
+                    "
+                                >
+
+                                    <td className="p-5 text-white">
+                                        {item.nom_client}
+                                    </td>
+
+                                    <td className="p-5 text-white">
+                                        {item.IME_ODU}
+                                    </td>
+
+                                    <td className="p-5 text-white">
+                                        {item.adresse}
+                                    </td>
+
+                                    <td className="p-5 text-white">
+                                        {item.numero}
+                                    </td>
+
+                                    <td className="p-5 text-white">
+                                        {new Date(item.dat).toLocaleDateString("fr-FR")}
+                                    </td>
+
+                                    <td className="p-5">
+
+                                        <div className="flex justify-center gap-3">
+
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEdit(item);
+                                                }}
+                                                className="
+                                    w-11
+                                    h-11
+                                    rounded-xl
+                                    bg-blue-500
+                                    text-white
+                                    flex
+                                    items-center
+                                    justify-center
+                                    hover:scale-110
+                                    transition
+                                "
+                                            >
+                                                <Pencil size={18}/>
+                                            </button>
+
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setDeleteId(item.id);
+                                                }}
+                                                className="
+                                    w-11
+                                    h-11
+                                    rounded-xl
+                                    bg-red-500
+                                    text-white
+                                    flex
+                                    items-center
+                                    justify-center
+                                    hover:scale-110
+                                    transition
+                                "
+                                            >
+                                                <Trash2 size={18}/>
+                                            </button>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            ))}
+
+                            </tbody>
+
+                        </table>
+
+                    )}
+
                 </div>
 
                 {/* BOUTON FLOTTANT */}
