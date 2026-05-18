@@ -161,6 +161,16 @@ export default function Installations() {
                         },
                     }
                 );
+                setForm({
+                    nom: "",
+                    imei: "",
+                    adresse: "",
+                    numero: "",
+                    date: "",
+                });
+
+                setEditId(null);
+                setShowModal(false);
                 await getData();
 
             }
@@ -180,22 +190,23 @@ export default function Installations() {
                     }
                 );
 
+                setForm({
+                    nom: "",
+                    imei: "",
+                    adresse: "",
+                    numero: "",
+                    date: "",
+                });
+
+                setEditId(null);
+                setShowModal(false);
                 await getData();
 
             }
 
 
 
-            setForm({
-                nom: "",
-                imei: "",
-                adresse: "",
-                numero: "",
-                date: "",
-            });
 
-            setEditId(null);
-            setShowModal(false);
 
         } catch (error) {
             console.log(error);
@@ -203,32 +214,10 @@ export default function Installations() {
     };
 
     const handleNumberOnly = (value) => {
-        return value.replace(/\D/g, "");
+        return value.replace(/[^0-9 /]/g, "");
     };
 
-    const handleDelete2 = async () => {
 
-        setData((prev) =>
-            prev.filter((item) => item.id !== deleteId)
-        );
-
-        setDeleteId(null);
-
-
-        const formData = new FormData();
-        formData.append("id", editId);
-
-        const response = await axios.post(
-            `${apiUrl}/enregistrement/deleteInstallations.php`,
-            formData,
-            {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            }
-        );
-        await getData()
-    };
     const handleDelete = async () => {
 
         try {

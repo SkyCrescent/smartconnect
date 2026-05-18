@@ -162,6 +162,17 @@ export default function RendezVous() {
                         },
                     }
                 );
+                setForm({
+                    nom: "",
+                    quartier: "",
+                    numero: "",
+                    date: "",
+                    heure: "",
+                    done: "non",
+                });
+
+                setEditId(null);
+                setShowModal(false);
                 await getData();
 
             }
@@ -180,23 +191,24 @@ export default function RendezVous() {
                         },
                     }
                 );
+                setForm({
+                    nom: "",
+                    quartier: "",
+                    numero: "",
+                    date: "",
+                    heure: "",
+                    done: "non",
+                });
+
+                setEditId(null);
+                setShowModal(false);
 
                 await getData();
 
             }
 
 
-            setForm({
-                nom: "",
-                quartier: "",
-                numero: "",
-                date: "",
-                heure: "",
-                done: "non",
-            });
 
-            setEditId(null);
-            setShowModal(false);
         } catch (error) {
             console.log(error);
         }
@@ -293,9 +305,8 @@ export default function RendezVous() {
 
 
     const handleNumberOnly = (value) => {
-        return value.replace(/\D/g, "");
+        return value.replace(/[^0-9 /]/g, "");
     };
-
     useEffect(() => {
 
         setFilterLoading(true);
