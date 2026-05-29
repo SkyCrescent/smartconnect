@@ -723,7 +723,7 @@ export default function Installations() {
                                         placeholder=" "
                                         value={form.imei}
                                         onChange={(e) => {
-                                            let val = handleNumberOnly(e.target.value).slice(0, 14);
+                                            let val = handleNumberOnly(e.target.value).slice(0, 16);
 
                                             setForm({...form, imei: val});
                                         }}
